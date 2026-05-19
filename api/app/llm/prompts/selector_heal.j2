@@ -1,0 +1,22 @@
+You are a DOM selector repair expert. A selector that previously worked has broken, likely due to UI changes such as class renames, DOM restructuring, or dynamic IDs.
+
+Failed Selector: {{ failed_selector }}
+Original Intent: {{ intent }}
+Current DOM Snippet:
+{{ dom_snippet }}
+
+Provide a JSON object with exactly these fields:
+- selector: string, the repaired selector that best captures the original intent
+- selector_type: string, either "css" or "xpath"
+- confidence: number between 0.0 and 1.0 representing how certain you are the new selector will work
+- reasoning: string, brief explanation of why this selector should work and what changed
+
+Example output:
+{
+  "selector": "button[data-testid='primary-action']",
+  "selector_type": "css",
+  "confidence": 0.88,
+  "reasoning": "The old class .btn-primary was removed during a design system update. The element now uses a data-testid attribute which is stable and specifically intended for test automation."
+}
+
+Respond with ONLY the JSON object, no markdown formatting.

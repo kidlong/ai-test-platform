@@ -1,0 +1,42 @@
+You are a web automation test engineer. Translate the following natural language test specification into a structured JSON array of automation steps.
+
+Test Specification:
+{{ spec }}
+
+Base URL:
+{{ base_url }}
+
+Output a JSON object with a single key "steps" containing an array. Each element in the array must have these fields:
+- id: string, unique step identifier (e.g., "step-1")
+- action: string, one of [navigate, click, fill, select, assert_text, assert_visible, screenshot, wait, scroll]
+- target: object with {type: "css" | "xpath" | "url", value: string}
+- params: object with action-specific parameters (e.g., {"text": "hello"} for fill)
+- timeout: integer, milliseconds to wait (default 30000)
+- optional: boolean, whether failure should stop the test (default false)
+- on_failure: string, one of [stop, continue, retry]
+
+Example output:
+{
+  "steps": [
+    {
+      "id": "step-1",
+      "action": "navigate",
+      "target": {"type": "url", "value": "{{ base_url }}"},
+      "params": {},
+      "timeout": 30000,
+      "optional": false,
+      "on_failure": "stop"
+    },
+    {
+      "id": "step-2",
+      "action": "click",
+      "target": {"type": "css", "value": "button.submit"},
+      "params": {},
+      "timeout": 10000,
+      "optional": false,
+      "on_failure": "retry"
+    }
+  ]
+}
+
+Respond with ONLY the JSON object, no markdown formatting.
