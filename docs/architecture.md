@@ -29,6 +29,12 @@
 - LLM-assisted self-healing
 - Artifact storage (local/S3)
 
+### Supported LLM Providers
+- Anthropic (Claude)
+- OpenAI (GPT)
+- Local (Ollama / OpenAI-compatible)
+- 9Router (OpenAI-compatible router with auto-fallback)
+
 ### Web UI
 - Next.js 14 with App Router
 - Tailwind CSS + dark mode
