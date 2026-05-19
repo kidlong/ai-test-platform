@@ -28,5 +28,9 @@ def get_provider() -> LLMProvider:
         from app.llm.local_provider import LocalProvider
 
         return LocalProvider()
+    elif settings.llm_provider == "9router":
+        from app.llm.nine_router_provider import NineRouterProvider
+
+        return NineRouterProvider()
     else:
         raise ValueError(f"Unknown LLM provider: {settings.llm_provider}")
