@@ -1,22 +1,37 @@
+"""FastAPI main application."""
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from prometheus_client import make_asgi_app
 
 from app.config import settings
-from app.database import engine, Base
-from app.logging_conf import configure_logging
-from app.routers.auth import router as auth_router
-from app.routers.health import router as health_router
-from app.routers.suites import router as suites_router
-from app.routers.tests import router as tests_router
-from app.routers.runs import router as runs_router
-from app.routers.reports import router as reports_router
-from app.routers.api_keys import router as api_keys_router
+from app.database import engine
 from app.mcp_server import create_mcp_app
+from app.routers import (
+    api_keys_router,
+    auth_router,
+    health_router,
+    reports_router,
+    runs_router,
+    suites_router,
+    tests_router,
+)
 
-configure_logging()
 
-app = FastAPI(title="AI Test Platform API", version="0.1.0")
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Application lifespan handler."""
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(
+    title="AI Web Automation Testing Platform",
+    version="0.1.0",
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -34,19 +49,17 @@ app.include_router(runs_router)
 app.include_router(reports_router)
 app.include_router(api_keys_router)
 
-metrics_app = make_asgi_app()
-app.mount("/metrics", metrics_app)
-
-mcp_app = create_mcp_app()
-app.mount("/mcp", mcp_app)
+app.mount("/metrics", make_asgi_app())
+app.mount("/mcp", create_mcp_app())
 
 
-@app.on_event("startup")
-async def startup():
-    async with engine.begin() as conn:
-        pass
+def main() -> None:
+    """Entrypoint for the CLI runner."""
+    import uvicorn
 
-
-@app.on_event("shutdown")
-async def shutdown():
-    await engine.dispose()
+    uvicorn.run(
+        "app.main:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=settings.app_env == "development",
+    )
