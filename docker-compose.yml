@@ -5,15 +5,15 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-testpass}
       POSTGRES_DB: aitest
     volumes:
       - postgres_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres -d aitest"]
+      test: ["CMD-SHELL", "pg_isready -U testuser -d aitest"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -66,7 +66,7 @@ services:
       - ./api/app:/app/app
       - ./data/artifacts:/app/artifacts
     command: >
-      celery -A app.worker worker --loglevel=info --concurrency=2
+      sh -c "celery -A app.tasks.celery_app worker --loglevel=info --concurrency=2"
 
   web:
     build:

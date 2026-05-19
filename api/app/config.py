@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     s3_access_key: str = ""
     s3_secret_key: str = ""
     s3_region: str = "us-east-1"
+
+    # Rate limiting
+    rate_limit_per_minute: int = 100
     sentry_dsn: str = ""
     otel_enabled: bool = False
 
